@@ -13,7 +13,7 @@ jobs:
       - name: Install Build Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang llvm lld bc bison flex libssl-dev libelf-dev git wget python3
+          sudo apt-get install -y build-essential clang llvm lld bc bison flex libssl-dev libelf-dev git wget python3 cpio
 
       - name: Download Android Kernel (GKI 5.10)
         run: |
@@ -23,7 +23,8 @@ jobs:
 
       - name: Integrate & Compile MemKernel
         run: |
-          cp -r . kernel_src/MemKernel
+          mkdir -p kernel_src/MemKernel
+          cp -r kernel user kernel_src/MemKernel/
           cd kernel_src
           sed -i 's/default y/default m/' MemKernel/kernel/Kconfig
           ln -sf ../MemKernel/kernel drivers/memkernel

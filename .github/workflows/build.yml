@@ -26,8 +26,9 @@ jobs:
 
       - name: Compile Driver
         run: |
+          KDIR_PATH=$(realpath kernel_src)
           cd kernel
-          make KERNEL_SRC=../kernel_src ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1
+          make KDIR="$KDIR_PATH" CONFIG_MEMKERNEL=m ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1
           ls -la
 
       - name: Upload Output

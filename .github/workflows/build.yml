@@ -7,7 +7,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
+      - name: Checkout Your Code
         uses: actions/checkout@v4
 
       - name: Install Build Tools
@@ -15,24 +15,28 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential clang llvm lld bc bison flex libssl-dev libelf-dev git wget python3
 
-      - name: Prepare Android Kernel (GKI 5.10)
+      - name: Download Android Kernel (GKI 5.10)
         run: |
           PART1="https://android.googlesource"
           PART2=".com/kernel/common"
           git clone --depth=1 "${PART1}${PART2}" -b android12-5.10 kernel_src
+
+      - name: Integrate & Compile MemKernel
+        run: |
+          cp -r . kernel_src/MemKernel
           cd kernel_src
+          sed -i 's/default y/default m/' MemKernel/kernel/Kconfig
+          ln -sf ../MemKernel/kernel drivers/memkernel
+          printf "\nobj-\$(CONFIG_MEMKERNEL) += memkernel/\n" >> drivers/Makefile
+          sed -i '/endmenu/i source "drivers/memkernel/Kconfig"' drivers/Kconfig
           make ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 gki_defconfig
           make ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 modules_prepare
-
-      - name: Compile Driver
-        run: |
-          KDIR_PATH=$(realpath kernel_src)
-          cd kernel
-          make KDIR="$KDIR_PATH" CONFIG_MEMKERNEL=m ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1
-          ls -la
+          make ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 M=drivers/memkernel modules
 
       - name: Upload Output
         uses: actions/upload-artifact@v4
         with:
-          name: Compiled-Driver
-          path: kernel/*.ko
+          name: Compiled-MemKernel
+          path: |
+            kernel_src/drivers/memkernel/*.ko
+            user/*

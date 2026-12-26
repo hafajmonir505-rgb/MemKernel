@@ -13,18 +13,21 @@ jobs:
       - name: Install Build Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang llvm lld bc bison flex libssl-dev libelf-dev git wget
+          sudo apt-get install -y build-essential clang llvm lld bc bison flex libssl-dev libelf-dev git wget python3
 
-      - name: Download Android Kernel Headers (GKI 5.10)
+      - name: Prepare Android Kernel (GKI 5.10)
         run: |
           PART1="https://android.googlesource"
           PART2=".com/kernel/common"
           git clone --depth=1 "${PART1}${PART2}" -b android12-5.10 kernel_src
+          cd kernel_src
+          make ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 gki_defconfig
+          make ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 modules_prepare
 
       - name: Compile Driver
         run: |
           cd kernel
-          make KERNEL_SRC=../kernel_src ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- || true
+          make KERNEL_SRC=../kernel_src ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1
           ls -la
 
       - name: Upload Output

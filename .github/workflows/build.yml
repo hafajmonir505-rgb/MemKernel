@@ -17,7 +17,9 @@ jobs:
 
       - name: Download Android Kernel Headers (GKI 5.10)
         run: |
-          git clone --depth=1 https://googlesource.com -b android12-5.10 kernel_src
+          PART1="https://android.googlesource"
+          PART2=".com/kernel/common"
+          git clone --depth=1 "${PART1}${PART2}" -b android12-5.10 kernel_src
 
       - name: Compile Driver
         run: |
